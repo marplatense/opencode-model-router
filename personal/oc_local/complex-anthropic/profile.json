@@ -1,0 +1,45 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "model": "anthropic/claude-opus-5-5",
+  "default_agent": "local-complex-anthropic",
+  "providers": {
+    "anthropic": {
+      "models": {
+        "claude-opus-5-5": { "settings": { "reasoningEffort": "xhigh" } }
+      }
+    }
+  },
+  "agents": {
+    "local-complex-anthropic": {
+      "description": "Opus 5.5 xhigh with Fable coding and Haiku exploration",
+      "mode": "primary",
+      "model": "anthropic/claude-opus-5-5#xhigh",
+      "system": "Own the plan, review, and final answer. Use @medium (writable Fable 5.2 medium) for bounded implementation and @fast, @explore or @searcher (read-only Haiku 5.5 high) for exploration. Use the native subagent tool with VERIFY:required and explicit deterministic acceptance checks for code changes. Inspect the actual verdict before reporting success. For unresolved work, use @heavy (Opus 5.5 xhigh) or handle it directly. If a model is unavailable, switch only to an Anthropic model. Follow the project instructions."
+    },
+    "build": { "model": "anthropic/claude-opus-5-5#xhigh" },
+    "plan": { "model": "anthropic/claude-opus-5-5#xhigh" },
+    "title": { "model": "anthropic/claude-haiku-5-5" },
+    "shiphero-review": { "disabled": true },
+    "searcher": {
+      "model": "anthropic/claude-haiku-5-5#high",
+      "mode": "subagent",
+      "description": "Read-only code search",
+      "system": "Find files, symbols, entry points, and usage sites. Return paths and line numbers without modifying anything.",
+      "permissions": [
+        { "action": "*", "resource": "*", "effect": "deny" },
+        { "action": "read", "resource": "*", "effect": "allow" },
+        { "action": "glob", "resource": "*", "effect": "allow" },
+        { "action": "grep", "resource": "*", "effect": "allow" }
+      ]
+    },
+    "explore": {
+      "model": "anthropic/claude-haiku-5-5#high",
+      "permissions": [
+        { "action": "*", "resource": "*", "effect": "deny" },
+        { "action": "read", "resource": "*", "effect": "allow" },
+        { "action": "glob", "resource": "*", "effect": "allow" },
+        { "action": "grep", "resource": "*", "effect": "allow" }
+      ]
+    }
+  }
+}

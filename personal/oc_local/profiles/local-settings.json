@@ -1,5 +1,5 @@
 {
-  "defaultSetting": "complex",
+  "defaultSetting": "default",
   "settings": {
     "default": {
       "label": "Default",

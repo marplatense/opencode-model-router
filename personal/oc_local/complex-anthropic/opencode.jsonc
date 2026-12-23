@@ -1,0 +1,11 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "policies": [
+    { "action": "provider.use", "resource": "*", "effect": "deny" },
+    { "action": "provider.use", "resource": "anthropic", "effect": "allow" },
+    { "action": "integration.use", "resource": "openai", "effect": "deny" },
+    { "action": "integration.use", "resource": "openai#*", "effect": "deny" },
+    { "action": "integration.use", "resource": "litellm", "effect": "deny" },
+    { "action": "integration.use", "resource": "litellm#*", "effect": "deny" }
+  ]
+}

@@ -1,0 +1,60 @@
+--- a/launch.py
++++ b/launch.py
+@@ -46,6 +46,8 @@
+                 profile_name = 'shiphero'
+ if profile_name not in ('local', 'shiphero'):
+     raise SystemExit('Unsupported OpenCode profile: ' + profile_name)
++ISOLATED = {'complex-anthropic': '-anthropic', 'frontier-anthropic': '-anthropic-frontier', 'fix': '-fix', 'monitor': '-monitor', 'it': '-it', 'build': '-build'}
++isolated = False
+ if profile_name == 'shiphero':
+     if setting:
+         raise SystemExit('--setting applies to the local profile only')
+@@ -63,8 +65,18 @@
+     config_home = CONFIG.parent
+     settings = json.loads((CONFIG / 'profiles/local-settings.json').read_text())
+     setting = setting or os.environ.get('OC_LOCAL_SETTING') or settings['defaultSetting']
+-    if setting not in settings['settings']:
++    isolated = setting in ISOLATED
++    if isolated:
++        config_home = CONFIG.parent.with_name(CONFIG.parent.name + ISOLATED[setting])
++        scoped = config_home / 'opencode'
++        for name in ('opencode.json', 'opencode.jsonc', 'opencode-model-router.overrides.jsonc', 'profiles/' + setting + '.json'):
++            if not (scoped / name).is_file():
++                raise SystemExit('Missing ' + setting + ' configuration: ' + str(scoped / name))
++        profile = json.loads((scoped / ('profiles/' + setting + '.json')).read_text())
++        selected = profile['agents'][profile['default_agent']]['model']
++    elif setting not in settings['settings']:
+         raise SystemExit('Unknown local setting: ' + setting)
++if profile_name == 'local' and not isolated:
+     choice = settings['settings'][setting]
+     profile = json.loads((CONFIG / 'profiles/local-v2.json').read_text())
+     role = profile['agent'][choice['agent']]
+@@ -108,8 +120,27 @@
+     raise SystemExit(0)
+ if forward and forward[0] in ('upgrade', 'update', 'uninstall'):
+     raise SystemExit('This installation is pinned to the validated OpenCode 2.0.25 runtime. Use the migration upgrade procedure to replace it.')
+-if forward and forward[0] in ('--version','-v','--help','-h','debug', 'auth','mcp','models','serve','service','session','api','plugin','reload'):
++if isolated:
++    if any(arg == '--server' or arg.startswith('--server=') for arg in forward):
++        raise SystemExit(setting + ' cannot connect to another OpenCode server.')
++    if any(arg.startswith('--standalone=') for arg in forward):
++        raise SystemExit(setting + ' requires a standalone OpenCode server.')
++    forward = [arg for arg in forward if arg != '--standalone']
++    if forward[:2] in (['debug', 'agents'], ['debug', 'config']):
++        split = 2
++    elif forward and forward[0] in ('run', 'models', 'mini'):
++        split = 1
++    elif forward[:2] == ['debug', 'paths'] or forward in (['--version'], ['-v']):
++        split = None
++    elif forward and forward[0] in ('debug', 'auth', 'mcp', 'serve', 'service', 'session', 'api', 'plugin', 'reload', 'pair', 'machine', 'stats', 'acp'):
++        raise SystemExit('Use the regular profile for daemon and administration commands.')
++    else:
++        split = 0
++    if split is not None:
++        forward.insert(split, '--standalone')
+     command = [BINARY, *forward]
++elif forward and forward[0] in ('--version','-v','--help','-h','debug', 'auth','mcp','models','serve','service','session','api','plugin','reload'):
++    command = [BINARY, *forward]
+ elif forward and forward[0] == 'run':
+     command = [BINARY, 'run', '--standalone', *forward[1:]]
+ else:

@@ -7,7 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Personal OpenCode v2 `oc_local` snapshot: opt-in `complex-anthropic` and `frontier-anthropic` profiles with isolated provider policy and verified routing, and multi-provider `fix`, `monitor`, `it` and `build` work strategies with a read-only `@collect` agent, and a `/spend` command that reports month-to-date spend per provider against budget and pace. The `build` primary uses Opus 5.6 `high`.
+
 ### Changed
+
+- The personal `oc_local` snapshot defaults to the `default` setting (Sol 6.2 medium).
 
 - **OpenCode v2: plans in different repositories can run at the same time in one Claude Code process.** Executor
   ownership is scoped to the repository's shared git common-directory home, not the whole process. A second plugin

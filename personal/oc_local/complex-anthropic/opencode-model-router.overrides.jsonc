@@ -1,0 +1,67 @@
+{
+  "activePreset": "complex-anthropic",
+  "presets": {
+    "complex-anthropic": {
+      "fast": {
+        "model": "anthropic/claude-haiku-5-5",
+        "variant": "high",
+        "description": "Haiku 5.5 high for read-only exploration and search",
+        "readOnly": true
+      },
+      "medium": {
+        "model": "anthropic/claude-fable-5-2",
+        "variant": "medium",
+        "costRatio": 5,
+        "description": "Fable 5.2 medium for writable implementation"
+      },
+      "heavy": {
+        "model": "anthropic/claude-opus-5-5",
+        "variant": "xhigh",
+        "description": "Opus 5.5 xhigh for verification and difficult escalations"
+      }
+    },
+    "complex-anthropic-fallback": {
+      "fast": {
+        "model": "anthropic/claude-haiku-5-5",
+        "variant": "high",
+        "readOnly": true,
+        "description": "Haiku 5.5 high for read-only exploration"
+      },
+      "medium": {
+        "model": "anthropic/claude-sonnet-5-5",
+        "variant": "high",
+        "description": "Sonnet 5.5 high for writable implementation"
+      },
+      "heavy": {
+        "model": "anthropic/claude-fable-5-2",
+        "variant": "high",
+        "description": "Fable 5.2 high for verification and difficult escalations"
+      }
+    }
+  },
+  "enforcement": {
+    "escalate": {
+      "ladder": ["fast", "medium", "heavy"],
+      "effortBump": false,
+      "variantSteps": "none",
+      "costCeiling": { "multiple": 30 }
+    },
+    "verify": {
+      "minGraderTier": "heavy",
+      "graderTemperature": null
+    }
+  },
+  "experimental": {
+    "verifiedDelegateTool": false
+  },
+  "fallback": {
+    "presets": {
+      "complex-anthropic": {
+        "anthropic": ["complex-anthropic-fallback"]
+      },
+      "complex-anthropic-fallback": {
+        "anthropic": []
+      }
+    }
+  }
+}

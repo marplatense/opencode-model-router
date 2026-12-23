@@ -1,0 +1,114 @@
+{
+  "activePreset": "build",
+  "presets": {
+    "build": {
+      "fast": {
+        "model": "openai/gpt-6.1-terra",
+        "variant": "low",
+        "costRatio": 1,
+        "description": "Terra 6.1 low for read-only exploration and search",
+        "readOnly": true
+      },
+      "medium": {
+        "model": "openai/gpt-6.2-astra",
+        "variant": "high",
+        "costRatio": 5,
+        "description": "Astra 6.2 high for writable implementation"
+      },
+      "heavy": {
+        "model": "litellm/gemini/gemini-4-carbon",
+        "variant": "high",
+        "costRatio": 15,
+        "description": "Gemini 4 Carbon high for verification and escalation"
+      }
+    },
+    "build-no-openai": {
+      "fast": {
+        "model": "anthropic/claude-haiku-5-5",
+        "variant": "high",
+        "costRatio": 1,
+        "description": "Haiku 5.5 high for read-only exploration and search",
+        "readOnly": true
+      },
+      "medium": {
+        "model": "anthropic/claude-fable-5-2",
+        "variant": "medium",
+        "costRatio": 5,
+        "description": "Fable 5.2 medium for writable implementation"
+      },
+      "heavy": {
+        "model": "litellm/gemini/gemini-4-carbon",
+        "variant": "high",
+        "costRatio": 15,
+        "description": "Gemini 4 Carbon high for verification and escalation"
+      }
+    },
+    "build-no-google": {
+      "fast": {
+        "model": "openai/gpt-6.1-terra",
+        "variant": "low",
+        "costRatio": 1,
+        "description": "Terra 6.1 low for read-only exploration and search",
+        "readOnly": true
+      },
+      "medium": {
+        "model": "openai/gpt-6.2-astra",
+        "variant": "high",
+        "costRatio": 5,
+        "description": "Astra 6.2 high for writable implementation"
+      },
+      "heavy": {
+        "model": "anthropic/claude-fable-5-2",
+        "variant": "high",
+        "costRatio": 15,
+        "description": "Fable 5.2 high for verification and escalation"
+      }
+    }
+  },
+  "tierCaps": {
+    "fast": 8,
+    "medium": 5,
+    "heavy": 3
+  },
+  "enforcement": {
+    "escalate": {
+      "ladder": [
+        "fast",
+        "medium",
+        "heavy"
+      ],
+      "effortBump": false,
+      "variantSteps": "none",
+      "costCeiling": {
+        "multiple": 30
+      }
+    },
+    "verify": {
+      "minGraderTier": "heavy",
+      "graderTemperature": null
+    }
+  },
+  "experimental": {
+    "verifiedDelegateTool": false
+  },
+  "fallback": {
+    "presets": {
+      "build": {
+        "openai": [
+          "build-no-openai"
+        ],
+        "litellm": [
+          "build-no-google"
+        ]
+      },
+      "build-no-openai": {
+        "openai": [],
+        "litellm": []
+      },
+      "build-no-google": {
+        "openai": [],
+        "litellm": []
+      }
+    }
+  }
+}

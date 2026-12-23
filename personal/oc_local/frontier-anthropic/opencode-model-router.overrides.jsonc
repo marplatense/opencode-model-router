@@ -1,0 +1,67 @@
+{
+  "activePreset": "frontier-anthropic",
+  "presets": {
+    "frontier-anthropic": {
+      "fast": {
+        "model": "anthropic/claude-haiku-5-5",
+        "variant": "high",
+        "description": "Haiku 5.5 high for read-only exploration and search",
+        "readOnly": true
+      },
+      "medium": {
+        "model": "anthropic/claude-fable-5-2",
+        "variant": "high",
+        "costRatio": 5,
+        "description": "Fable 5.2 high for writable implementation"
+      },
+      "heavy": {
+        "model": "anthropic/claude-fable-5-2",
+        "variant": "max",
+        "description": "Fable 5.2 max for verification and difficult escalations"
+      }
+    },
+    "frontier-anthropic-fallback": {
+      "fast": {
+        "model": "anthropic/claude-haiku-5-5",
+        "variant": "high",
+        "readOnly": true,
+        "description": "Haiku 5.5 high for read-only exploration"
+      },
+      "medium": {
+        "model": "anthropic/claude-opus-5-5",
+        "variant": "xhigh",
+        "description": "Opus 5.5 xhigh for writable implementation"
+      },
+      "heavy": {
+        "model": "anthropic/claude-opus-5-5",
+        "variant": "max",
+        "description": "Opus 5.5 max for verification and difficult escalations"
+      }
+    }
+  },
+  "enforcement": {
+    "escalate": {
+      "ladder": ["fast", "medium", "heavy"],
+      "effortBump": false,
+      "variantSteps": "none",
+      "costCeiling": { "multiple": 30 }
+    },
+    "verify": {
+      "minGraderTier": "heavy",
+      "graderTemperature": null
+    }
+  },
+  "experimental": {
+    "verifiedDelegateTool": false
+  },
+  "fallback": {
+    "presets": {
+      "frontier-anthropic": {
+        "anthropic": ["frontier-anthropic-fallback"]
+      },
+      "frontier-anthropic-fallback": {
+        "anthropic": []
+      }
+    }
+  }
+}
